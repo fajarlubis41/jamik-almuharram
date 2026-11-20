@@ -596,29 +596,51 @@ document.getElementById("hijriDate").textContent =
       } catch (error) { console.warn("Artikel Google Sheets belum tersedia:", error); status.textContent = "Artikel gagal dimuat. Periksa publikasi tab Artikel."; }
     }
 
-    async function loadFinance() {
-      try {
-        const rows = await fetchSheet("Keuangan");
-        const now = new Date();
-        const month = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
-        let income = 0, expense = 0;
-        rows.forEach(row => {
-          const date = normalizeSheetDate(row.Tanggal).slice(0, 7);
-          if (date !== month) return;
-          const amount = parseAmount(row.Nominal);
-          const type = String(row.Jenis || "").toLowerCase();
-          if (type.includes("pemasukan")) income += amount;
-          else if (type.includes("pengeluaran")) expense += amount;
-        });
-        document.getElementById("cashIncome").textContent = formatRupiah(income);
-        document.getElementById("cashExpense").textContent = formatRupiah(expense);
-        document.getElementById("cashBalance").textContent = formatRupiah(income - expense);
-        document.getElementById("financeUpdated").textContent = `Data bulan ${month} • diperbarui otomatis dari Google Sheets`;
-      } catch (error) {
-        console.warn("Keuangan Google Sheets belum tersedia:", error);
-        document.getElementById("financeUpdated").textContent = "Data keuangan gagal dimuat. Periksa publikasi tab Keuangan dan koneksi internet.";
+async function loadFinance() {
+  try {
+    const rows = await fetchSheet("Keuangan");
+
+    let income = 0, expense = 0;
+    let latestDate = "";
+
+    rows.forEach(row => {
+      const date = normalizeSheetDate(row.Tanggal);
+      const amount = parseAmount(row.Nominal);
+      const type = String(row.Jenis || "").toLowerCase();
+
+      if (type.includes("pemasukan")) {
+        income += amount;
+      } else if (type.includes("pengeluaran")) {
+        expense += amount;
       }
-    }
+
+      if (date && date > latestDate) {
+        latestDate = date;
+      }
+    });
+
+    const balance = income - expense;
+
+    document.getElementById("cashIncome").textContent =
+      formatRupiah(income);
+
+    document.getElementById("cashExpense").textContent =
+      formatRupiah(expense);
+
+    document.getElementById("cashBalance").textContent =
+      formatRupiah(balance);
+
+    document.getElementById("financeUpdated").textContent =
+      latestDate
+        ? `Data akumulatif sampai ${latestDate} • diperbarui otomatis dari Google Sheets`
+        : "Belum ada data keuangan.";
+
+  } catch (error) {
+    console.warn("Keuangan Google Sheets belum tersedia:", error);
+    document.getElementById("financeUpdated").textContent =
+      "Data keuangan gagal dimuat. Periksa publikasi tab Keuangan dan koneksi internet.";
+  }
+}
 
     // Tombol salin nomor rekening
     document.getElementById("copyAccount").addEventListener("click", async () => {
