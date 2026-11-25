@@ -165,6 +165,55 @@
       </div>
     </section>
 
+        <!-- COUNTDOWN RAMADAN -->
+    <section id="ramadan-countdown" class="bg-emerald-950 px-4 py-12 text-white">
+      <div class="mx-auto max-w-5xl rounded-3xl border border-emerald-800 bg-gradient-to-br from-emerald-900 to-emerald-950 p-6 text-center shadow-xl sm:p-10">
+
+        <div class="mb-4 text-4xl text-amber-300">
+          <i class="fa-solid fa-moon"></i>
+        </div>
+
+        <p class="text-sm font-semibold uppercase tracking-[.25em] text-amber-200">
+          Menuju Bulan Suci
+        </p>
+
+        <h2 class="mt-3 text-3xl font-extrabold sm:text-4xl">
+          Ramadan 1448 H
+        </h2>
+
+        <p class="mt-3 text-emerald-100">
+          Semoga Allah mempertemukan kita dengan bulan Ramadan.
+        </p>
+
+        <div id="ramadanTimer" class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div class="rounded-2xl bg-white/10 p-5">
+            <div id="ramadanDays" class="text-4xl font-extrabold text-amber-300">--</div>
+            <div class="mt-2 text-sm text-emerald-100">Hari</div>
+          </div>
+
+          <div class="rounded-2xl bg-white/10 p-5">
+            <div id="ramadanHours" class="text-4xl font-extrabold text-amber-300">--</div>
+            <div class="mt-2 text-sm text-emerald-100">Jam</div>
+          </div>
+
+          <div class="rounded-2xl bg-white/10 p-5">
+            <div id="ramadanMinutes" class="text-4xl font-extrabold text-amber-300">--</div>
+            <div class="mt-2 text-sm text-emerald-100">Menit</div>
+          </div>
+
+          <div class="rounded-2xl bg-white/10 p-5">
+            <div id="ramadanSeconds" class="text-4xl font-extrabold text-amber-300">--</div>
+            <div class="mt-2 text-sm text-emerald-100">Detik</div>
+          </div>
+        </div>
+
+        <p id="ramadanMessage" class="mt-6 text-sm text-emerald-200">
+          Menghitung waktu menuju Ramadan...
+        </p>
+
+      </div>
+    </section>
+    
     <!-- JADWAL SHALAT -->
     <section id="jadwal" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
       <div class="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -662,5 +711,43 @@ async function loadFinance() {
     // Refresh jadwal setiap 30 menit agar tetap relevan.
     setInterval(loadPrayerTimes, 30 * 60 * 1000);
   </script>
+  
+<script>
+  // COUNTDOWN RAMADAN 1448 H
+  const ramadanDate = new Date(2027, 1, 8, 0, 0, 0);
+
+  function updateRamadanCountdown() {
+    const now = new Date();
+    const distance = ramadanDate - now;
+
+    const message = document.getElementById("ramadanMessage");
+
+    if (distance <= 0) {
+      document.getElementById("ramadanDays").textContent = "0";
+      document.getElementById("ramadanHours").textContent = "0";
+      document.getElementById("ramadanMinutes").textContent = "0";
+      document.getElementById("ramadanSeconds").textContent = "0";
+
+      message.textContent = "Ramadan telah tiba. Selamat menjalankan ibadah puasa!";
+      return;
+    }
+
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((distance / (1000 * 60)) % 60);
+    const seconds = Math.floor((distance / 1000) % 60);
+
+    document.getElementById("ramadanDays").textContent = days;
+    document.getElementById("ramadanHours").textContent = hours;
+    document.getElementById("ramadanMinutes").textContent = minutes;
+    document.getElementById("ramadanSeconds").textContent = seconds;
+
+    message.textContent = "Semoga Allah mempertemukan kita dengan bulan Ramadan.";
+  }
+
+  updateRamadanCountdown();
+  setInterval(updateRamadanCountdown, 1000);
+</script>
+
 </body>
 </html>
